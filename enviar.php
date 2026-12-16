@@ -5,6 +5,42 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+  $paths = [
+    'above_quantyva' => dirname(__DIR__) . '/quantyva-mail.php',
+    'here_quantyva' => __DIR__ . '/quantyva-mail.php',
+    'here_local' => __DIR__ . '/mail.local.php',
+    'above_local' => dirname(__DIR__) . '/mail.local.php',
+  ];
+  $files = [];
+  foreach ($paths as $name => $path) {
+    $files[$name] = is_file($path);
+  }
+  $context = stream_context_create([
+    'ssl' => [
+      'peer_name' => 'smtp.hostinger.com',
+      'verify_peer' => true,
+      'verify_peer_name' => true,
+    ],
+  ]);
+  $probe = function (string $target) use ($context): bool {
+    $socket = @stream_socket_client($target, $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $context);
+    if (!$socket) {
+      return false;
+    }
+    fclose($socket);
+    return true;
+  };
+  echo json_encode([
+    'ok' => false,
+    'ready' => mailPassword() !== '',
+    'files' => $files,
+    'smtp465' => $probe('ssl://smtp.hostinger.com:465'),
+    'smtp587' => $probe('tcp://smtp.hostinger.com:587'),
+  ]);
+  exit;
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   http_response_code(405);
   echo json_encode(['ok' => false]);
@@ -25,7 +61,9 @@ function campo(string $key, int $max): string {
 function mailPassword(): string {
   $paths = [
     dirname(__DIR__) . '/quantyva-mail.php',
+    __DIR__ . '/quantyva-mail.php',
     __DIR__ . '/mail.local.php',
+    dirname(__DIR__) . '/mail.local.php',
   ];
   foreach ($paths as $path) {
     if (!is_file($path)) {
@@ -34,6 +72,9 @@ function mailPassword(): string {
     $config = include $path;
     if (is_array($config) && isset($config['password'])) {
       return trim((string) $config['password']);
+    }
+    if (is_string($config)) {
+      return trim($config);
     }
   }
   return '';
@@ -55,8 +96,9 @@ function smtpExpect($socket, ?string $command, int $code): void {
     fwrite($socket, $command . "\r\n");
   }
   $response = smtpRead($socket);
-  if ((int) substr($response, 0, 3) !== $code) {
-    throw new RuntimeException('smtp');
+  $got = (int) substr($response, 0, 3);
+  if ($got !== $code) {
+    throw new RuntimeException($got === 535 || $got === 534 ? 'auth' : 'smtp');
   }
 }
 
@@ -130,7 +172,7 @@ if ($nombre === '' || $intent === '' || $mensaje === '' || !filter_var($correo, 
 $password = mailPassword();
 if ($password === '') {
   http_response_code(503);
-  echo json_encode(['ok' => false]);
+  echo json_encode(['ok' => false, 'reason' => 'config']);
   exit;
 }
 
@@ -140,8 +182,9 @@ $cuerpo = $intent . "\n\nNombre: " . $nombre . "\nCorreo: " . $correo . "\n\n" .
 try {
   enviarSmtp($password, $asunto, $cuerpo, $correo);
 } catch (Throwable $error) {
+  $reason = $error->getMessage() === 'auth' ? 'auth' : 'smtp';
   http_response_code(502);
-  echo json_encode(['ok' => false]);
+  echo json_encode(['ok' => false, 'reason' => $reason]);
   exit;
 }
 
