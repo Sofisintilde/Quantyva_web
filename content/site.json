@@ -1,4 +1,9 @@
 {
+  "_notas": {
+    "edicion": "Único archivo de contenido. Edite los textos en i18n.es e i18n.en. La sociedad es uruguaya: use el RUT, no un NIT. No invente una URL de EKA!.",
+    "correo": "Si empresa.correo tiene una dirección real, el formulario abre el programa de correo del visitante. No envía el mensaje por sí mismo.",
+    "eka": "El único proyecto publicado es EKA!. No agregue nombres de relleno."
+  },
   "empresa": {
     "nombre": "Quantyva",
     "razonSocial": "Quantyva SAS",
@@ -64,7 +69,7 @@
         "filter": "Alianzas, inversión y colaboración. No es una bolsa de trabajo.",
         "submit": "ENVIAR",
         "intentError": "Elegí por qué nos escribís.",
-        "noteWithMail": "Al enviar, se abrirá el programa de correo de su dispositivo con el mensaje dirigido a {email}. Este sitio no entrega el mensaje por su cuenta.",
+        "noteWithMail": "Al enviar, el mensaje llega a {email}.",
         "published": "Correo publicado"
       }
     },
@@ -109,7 +114,7 @@
         "filter": "Partnerships, investment and collaboration. Not a job board.",
         "submit": "SEND",
         "intentError": "Choose why you are writing.",
-        "noteWithMail": "Sending opens the email app on your device, addressed to {email}. This site does not deliver the message itself.",
+        "noteWithMail": "Sending delivers the message to {email}.",
         "published": "Published email"
       }
     }

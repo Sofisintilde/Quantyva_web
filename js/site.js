@@ -263,36 +263,49 @@
       }
 
       resumen.hidden = true;
-      resultado.hidden = false;
-      var destino = estado.destino;
+      var destino = estado.destino || "info@quantyva.net";
       var back = esc(msg(form, "data-ok-back", "Volver al formulario"));
       var intentLabel = intentBtn.textContent.trim();
       var intentHtml = '<p class="resultado-intent">' + esc(intentLabel) + "</p>";
-      if (!destino) {
-        resultado.innerHTML =
-          '<h2 tabindex="-1">' + esc(msg(form, "data-ok-title", "El mensaje no fue enviado")) + "</h2>" +
-          intentHtml +
-          "<p>" + esc(msg(form, "data-ok-body", "")) + "</p>" +
-          '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
-      } else {
-        var subject = encodeURIComponent(msg(form, "data-mail-subject", "Quantyva SAS"));
-        var body = encodeURIComponent(
-          intentLabel + "\n\n" +
-          msg(form, "data-mail-name", "Nombre") + ": " + nombreValor + "\n" +
-          msg(form, "data-mail-email", "Correo") + ": " + correoValor + "\n\n" + mensajeValor
-        );
-        var href = "mailto:" + destino + "?subject=" + subject + "&body=" + body;
-        window.location.href = href;
-        var mailBody = msg(form, "data-mail-body", "").replace("{email}", destino);
-        resultado.innerHTML =
-          '<h2 tabindex="-1">' + esc(msg(form, "data-mail-title", "")) + "</h2>" +
-          intentHtml +
-          "<p>" + esc(mailBody) + ' <a href="' + esc(href) + '">' + esc(msg(form, "data-mail-link", "abrir el borrador")) + "</a>.</p>" +
-          '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
-      }
-      form.hidden = true;
-      var titulo = resultado.querySelector("h2");
-      if (titulo) titulo.focus();
+      var submitBtn = form.querySelector("[type=submit]");
+      if (submitBtn) submitBtn.disabled = true;
+
+      var datos = new FormData();
+      datos.append("nombre", nombreValor);
+      datos.append("correo", correoValor);
+      datos.append("mensaje", mensajeValor);
+      datos.append("intent", intentLabel);
+
+      fetch("/enviar.php", { method: "POST", body: datos, headers: { Accept: "application/json" } })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return response.ok && data && data.ok;
+          });
+        })
+        .catch(function () { return false; })
+        .then(function (ok) {
+          if (submitBtn) submitBtn.disabled = false;
+          resultado.hidden = false;
+          if (ok) {
+            var sentBody = msg(form, "data-sent-body", "").replace("{email}", destino);
+            resultado.innerHTML =
+              '<h2 tabindex="-1">' + esc(msg(form, "data-sent-title", "")) + "</h2>" +
+              intentHtml +
+              "<p>" + esc(sentBody) + "</p>" +
+              '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
+            form.hidden = true;
+            form.reset();
+            intents.forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
+          } else {
+            resultado.innerHTML =
+              '<h2 tabindex="-1">' + esc(msg(form, "data-fail-title", "")) + "</h2>" +
+              intentHtml +
+              "<p>" + esc(msg(form, "data-fail-body", "")) + ' <a href="mailto:' + esc(destino) + '">' + esc(destino) + "</a>.</p>" +
+              '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
+          }
+          var titulo = resultado.querySelector("h2");
+          if (titulo) titulo.focus();
+        });
     });
 
     resultado.addEventListener("click", function (event) {

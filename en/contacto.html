@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact · Quantyva</title>
-  <meta name="description" content="Write to Quantyva SAS. The form does not send email until the company publishes an address.">
+  <meta name="description" content="Write to Quantyva SAS. The form delivers the message to info@quantyva.net.">
   <meta name="theme-color" content="#07070b">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="alternate" hreflang="es" href="../contacto.html">
@@ -52,7 +52,7 @@
           </div>
           <p class="intent-filter" data-k="contact.filter">Partnerships, investment and collaboration. Not a job board.</p>
           <p class="error" id="error-intencion" hidden></p>
-          <noscript><p>Without JavaScript, this form cannot confirm a result on the page. It also does not send the message to any server.</p></noscript>
+          <noscript><p>Without JavaScript, this form cannot send the message. Write to info@quantyva.net.</p></noscript>
           <div id="form-resumen" class="form-resumen" role="alert" tabindex="-1" hidden></div>
           <form data-form-contacto novalidate
             data-err-intent="Choose why you are writing."
@@ -61,15 +61,11 @@
             data-err-correo-bad="That email address does not look valid."
             data-err-mensaje="Write your message."
             data-err-resumen="Check the fields below. Nothing was sent."
-            data-ok-title="The message was not sent"
-            data-ok-body="Quantyva SAS has not published an email address on this site. Your name, email, and message were checked in this browser and did not leave it. Nobody received them."
             data-ok-back="Back to the form"
-            data-mail-title="A draft was opened in your email app"
-            data-mail-body="This site did not send the message. Your mail program was opened, addressed to {email}. Delivery depends on that program. If nothing opened, use this link"
-            data-mail-link="open the draft"
-            data-mail-subject="Contact from the Quantyva SAS site"
-            data-mail-name="Name"
-            data-mail-email="Email">
+            data-sent-title="Message sent"
+            data-sent-body="It reached {email}. We will reply to the address you wrote."
+            data-fail-title="Could not send"
+            data-fail-body="The message did not go out. Write to us directly at">
             <div class="campo">
               <label for="nombre">Name <span class="req">required</span></label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required aria-required="true" aria-describedby="error-nombre">
@@ -101,6 +97,6 @@
       </nav>
     </div>
   </footer>
-  <script src="../js/site.js" defer></script>
+  <script src="../js/site.js?v=mail1" defer></script>
 </body>
 </html>

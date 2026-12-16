@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contacto · Quantyva</title>
-  <meta name="description" content="Escribir a Quantyva SAS. El formulario no envía correo mientras la empresa no publique una dirección.">
+  <meta name="description" content="Escribir a Quantyva SAS. El formulario envía el mensaje a info@quantyva.net.">
   <meta name="theme-color" content="#07070b">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" hreflang="es" href="contacto.html">
@@ -52,7 +52,7 @@
           </div>
           <p class="intent-filter" data-k="contact.filter">Alianzas, inversión y colaboración. No es una bolsa de trabajo.</p>
           <p class="error" id="error-intencion" hidden></p>
-          <noscript><p>Sin JavaScript, este formulario no puede confirmar el resultado en la página. Tampoco envía el mensaje a ningún servidor.</p></noscript>
+          <noscript><p>Sin JavaScript, este formulario no puede enviar el mensaje. Escribinos a info@quantyva.net.</p></noscript>
           <div id="form-resumen" class="form-resumen" role="alert" tabindex="-1" hidden></div>
           <form data-form-contacto novalidate
             data-err-intent="Elegí por qué nos escribís."
@@ -61,15 +61,11 @@
             data-err-correo-bad="Ese correo no tiene un formato reconocible."
             data-err-mensaje="Escriba su mensaje."
             data-err-resumen="Revise los campos indicados. No se envió nada."
-            data-ok-title="El mensaje no fue enviado"
-            data-ok-body="Quantyva SAS no tiene un correo publicado en este sitio. El nombre, el correo y el mensaje se revisaron en su navegador y no salieron de él. Nadie los recibió."
             data-ok-back="Volver al formulario"
-            data-mail-title="Se preparó un borrador en su programa de correo"
-            data-mail-body="Este sitio no envió el mensaje. Se abrió el programa de correo, dirigido a {email}. El envío depende de ese programa. Si no se abrió nada, use este enlace"
-            data-mail-link="abrir el borrador"
-            data-mail-subject="Contacto desde el sitio de Quantyva SAS"
-            data-mail-name="Nombre"
-            data-mail-email="Correo">
+            data-sent-title="Mensaje enviado"
+            data-sent-body="Llegó a {email}. Te respondemos a la dirección que escribiste."
+            data-fail-title="No se pudo enviar"
+            data-fail-body="El mensaje no salió. Escribinos directo a">
             <div class="campo">
               <label for="nombre">Nombre <span class="req">obligatorio</span></label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required aria-required="true" aria-describedby="error-nombre">
@@ -101,6 +97,6 @@
       </nav>
     </div>
   </footer>
-  <script src="js/site.js" defer></script>
+  <script src="js/site.js?v=mail1" defer></script>
 </body>
 </html>
