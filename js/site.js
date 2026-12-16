@@ -25,6 +25,85 @@
     }, obj);
   }
 
+  function setupHero() {
+    var root = document.documentElement;
+    if (!root.classList.contains("hero-intro")) return;
+    var hero = document.querySelector(".hero");
+    var sculpture = hero && hero.querySelector(".sculpture");
+    if (!hero || !sculpture) {
+      root.classList.remove("hero-intro");
+      return;
+    }
+    if (window.scrollY > 24) {
+      root.classList.remove("hero-intro");
+      return;
+    }
+
+    var settled = false;
+    var copy = hero.querySelector(".hero-copy");
+    var duration = 900;
+
+    function settle() {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      hero.removeEventListener("pointermove", onPointerMove);
+
+      var first = sculpture.getBoundingClientRect();
+      var introHeight = hero.getBoundingClientRect().height;
+      hero.classList.add("is-settling");
+      root.classList.remove("hero-intro");
+      var last = sculpture.getBoundingClientRect();
+      var settledHeight = hero.getBoundingClientRect().height;
+      var scaleFrom = last.width ? first.width / last.width : 1;
+      var dx = first.left - last.left;
+      var dy = first.top - last.top;
+
+      hero.style.height = introHeight + "px";
+      sculpture.style.transformOrigin = "top left";
+      if (copy) copy.style.opacity = "0";
+
+      var start = performance.now();
+      function frame(now) {
+        var t = Math.min(1, (now - start) / duration);
+        var e = 1 - Math.pow(1 - t, 3);
+        hero.style.height = (introHeight + (settledHeight - introHeight) * e) + "px";
+        sculpture.style.transform = "translate(" + (dx * (1 - e)) + "px," + (dy * (1 - e)) + "px) scale(" + (scaleFrom + (1 - scaleFrom) * e) + ")";
+        if (copy) copy.style.opacity = String(Math.max(0, Math.min(1, t / 0.55)));
+        if (t < 1) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        hero.classList.remove("is-settling");
+        hero.style.height = "";
+        sculpture.style.transform = "";
+        sculpture.style.transformOrigin = "";
+        if (copy) copy.style.opacity = "";
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function onScroll() {
+      if (window.scrollY > 28) settle();
+    }
+
+    function onWheel(event) {
+      if (event.deltaY > 8) settle();
+    }
+
+    function onPointerMove(event) {
+      var rect = hero.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right) return;
+      if (event.clientY < rect.top || event.clientY > rect.bottom) return;
+      settle();
+    }
+
+    hero.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+  }
+
   function setupNav() {
     var toggle = document.querySelector("[data-nav-toggle]");
     var nav = document.querySelector("[data-nav]");
@@ -243,6 +322,7 @@
   var estadoContacto = { destino: "" };
 
   setupNav();
+  setupHero();
   setupContacto(estadoContacto);
 
   fetch(contentUrl, { cache: "no-store" })
