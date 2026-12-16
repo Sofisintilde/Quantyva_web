@@ -1,3 +1,6 @@
 <Files "mail.local.php">
   Require all denied
 </Files>
+<Files "quantyva-mail.php">
+  Require all denied
+</Files>

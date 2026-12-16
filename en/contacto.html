@@ -65,7 +65,10 @@
             data-sent-title="Message sent"
             data-sent-body="It reached {email}. We will reply to the address you wrote."
             data-fail-title="Could not send"
-            data-fail-body="The message did not go out. Write to us directly at">
+            data-fail-body="The message did not go out. Write to us directly at"
+            data-fail-config="The mailbox is not connected on the hosting yet, so it cannot go out. Write to us directly at"
+            data-fail-auth="The mailbox rejected the password. Write to us directly at"
+            data-fail-smtp="The site could not reach Hostinger mail. Write to us directly at">
             <div class="campo">
               <label for="nombre">Name <span class="req">required</span></label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required aria-required="true" aria-describedby="error-nombre">
@@ -97,6 +100,6 @@
       </nav>
     </div>
   </footer>
-  <script src="../js/site.js?v=mail1" defer></script>
+  <script src="../js/site.js?v=mail2" defer></script>
 </body>
 </html>

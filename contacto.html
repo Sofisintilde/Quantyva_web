@@ -65,7 +65,10 @@
             data-sent-title="Mensaje enviado"
             data-sent-body="Llegó a {email}. Te respondemos a la dirección que escribiste."
             data-fail-title="No se pudo enviar"
-            data-fail-body="El mensaje no salió. Escribinos directo a">
+            data-fail-body="El mensaje no salió. Escribinos directo a"
+            data-fail-config="Todavía no está conectada la casilla en el hosting, por eso no sale. Escribinos directo a"
+            data-fail-auth="La casilla rechazó la contraseña. Escribinos directo a"
+            data-fail-smtp="El sitio no pudo hablar con el correo de Hostinger. Escribinos directo a">
             <div class="campo">
               <label for="nombre">Nombre <span class="req">obligatorio</span></label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required aria-required="true" aria-describedby="error-nombre">
@@ -97,6 +100,6 @@
       </nav>
     </div>
   </footer>
-  <script src="js/site.js?v=mail1" defer></script>
+  <script src="js/site.js?v=mail2" defer></script>
 </body>
 </html>

@@ -279,14 +279,14 @@
       fetch("/enviar.php", { method: "POST", body: datos, headers: { Accept: "application/json" } })
         .then(function (response) {
           return response.json().then(function (data) {
-            return response.ok && data && data.ok;
-          });
+            return { ok: response.ok && data && data.ok, reason: (data && data.reason) || "" };
+          }).catch(function () { return { ok: false, reason: "" }; });
         })
-        .catch(function () { return false; })
-        .then(function (ok) {
+        .catch(function () { return { ok: false, reason: "" }; })
+        .then(function (result) {
           if (submitBtn) submitBtn.disabled = false;
           resultado.hidden = false;
-          if (ok) {
+          if (result.ok) {
             var sentBody = msg(form, "data-sent-body", "").replace("{email}", destino);
             resultado.innerHTML =
               '<h2 tabindex="-1">' + esc(msg(form, "data-sent-title", "")) + "</h2>" +
@@ -297,10 +297,14 @@
             form.reset();
             intents.forEach(function (btn) { btn.setAttribute("aria-pressed", "false"); });
           } else {
+            var failBody = msg(form, "data-fail-body", "");
+            if (result.reason === "config") failBody = msg(form, "data-fail-config", failBody);
+            if (result.reason === "auth") failBody = msg(form, "data-fail-auth", failBody);
+            if (result.reason === "smtp") failBody = msg(form, "data-fail-smtp", failBody);
             resultado.innerHTML =
               '<h2 tabindex="-1">' + esc(msg(form, "data-fail-title", "")) + "</h2>" +
               intentHtml +
-              "<p>" + esc(msg(form, "data-fail-body", "")) + ' <a href="mailto:' + esc(destino) + '">' + esc(destino) + "</a>.</p>" +
+              "<p>" + esc(failBody) + ' <a href="mailto:' + esc(destino) + '">' + esc(destino) + "</a>.</p>" +
               '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
           }
           var titulo = resultado.querySelector("h2");
