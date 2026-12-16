@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
   exit;
 }
 
-$destino = 'info@quantyva.net';
+const DESTINO = 'info@quantyva.net';
 
 function campo(string $key, int $max): string {
   $value = isset($_POST[$key]) ? trim((string) $_POST[$key]) : '';
@@ -20,6 +20,93 @@ function campo(string $key, int $max): string {
     return mb_substr($value, 0, $max, 'UTF-8');
   }
   return substr($value, 0, $max);
+}
+
+function mailPassword(): string {
+  $paths = [
+    dirname(__DIR__) . '/quantyva-mail.php',
+    __DIR__ . '/mail.local.php',
+  ];
+  foreach ($paths as $path) {
+    if (!is_file($path)) {
+      continue;
+    }
+    $config = include $path;
+    if (is_array($config) && isset($config['password'])) {
+      return trim((string) $config['password']);
+    }
+  }
+  return '';
+}
+
+function smtpRead($socket): string {
+  $response = '';
+  while (($line = fgets($socket, 515)) !== false) {
+    $response .= $line;
+    if (isset($line[3]) && $line[3] === ' ') {
+      break;
+    }
+  }
+  return $response;
+}
+
+function smtpExpect($socket, ?string $command, int $code): void {
+  if ($command !== null) {
+    fwrite($socket, $command . "\r\n");
+  }
+  $response = smtpRead($socket);
+  if ((int) substr($response, 0, 3) !== $code) {
+    throw new RuntimeException('smtp');
+  }
+}
+
+function enviarSmtp(string $password, string $asunto, string $cuerpo, string $replyTo): void {
+  $context = stream_context_create([
+    'ssl' => [
+      'peer_name' => 'smtp.hostinger.com',
+      'verify_peer' => true,
+      'verify_peer_name' => true,
+    ],
+  ]);
+  $socket = stream_socket_client(
+    'ssl://smtp.hostinger.com:465',
+    $errno,
+    $errstr,
+    20,
+    STREAM_CLIENT_CONNECT,
+    $context
+  );
+  if (!$socket) {
+    throw new RuntimeException('smtp');
+  }
+  stream_set_timeout($socket, 20);
+  try {
+    smtpExpect($socket, null, 220);
+    smtpExpect($socket, 'EHLO quantyva.net', 250);
+    smtpExpect($socket, 'AUTH LOGIN', 334);
+    smtpExpect($socket, base64_encode(DESTINO), 334);
+    smtpExpect($socket, base64_encode($password), 235);
+    smtpExpect($socket, 'MAIL FROM:<' . DESTINO . '>', 250);
+    smtpExpect($socket, 'RCPT TO:<' . DESTINO . '>', 250);
+    smtpExpect($socket, 'DATA', 354);
+    $cuerpo = preg_replace('/^\./m', '..', $cuerpo);
+    $mensaje = implode("\r\n", [
+      'From: Quantyva SAS <' . DESTINO . '>',
+      'To: ' . DESTINO,
+      'Reply-To: ' . $replyTo,
+      'Subject: =?UTF-8?B?' . base64_encode($asunto) . '?=',
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      $cuerpo,
+    ]);
+    fwrite($socket, $mensaje . "\r\n.\r\n");
+    smtpExpect($socket, null, 250);
+    fwrite($socket, "QUIT\r\n");
+  } finally {
+    fclose($socket);
+  }
 }
 
 $nombre = campo('nombre', 120);
@@ -40,19 +127,19 @@ if ($nombre === '' || $intent === '' || $mensaje === '' || !filter_var($correo, 
   exit;
 }
 
+$password = mailPassword();
+if ($password === '') {
+  http_response_code(503);
+  echo json_encode(['ok' => false]);
+  exit;
+}
+
 $asunto = 'Contacto desde el sitio de Quantyva SAS';
 $cuerpo = $intent . "\n\nNombre: " . $nombre . "\nCorreo: " . $correo . "\n\n" . $mensaje . "\n";
-$asuntoCod = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
-$headers = implode("\r\n", [
-  'MIME-Version: 1.0',
-  'Content-Type: text/plain; charset=UTF-8',
-  'Content-Transfer-Encoding: 8bit',
-  'From: Quantyva SAS <info@quantyva.net>',
-  'Reply-To: ' . $correo,
-]);
 
-$enviado = mail($destino, $asuntoCod, $cuerpo, $headers, '-finfo@quantyva.net');
-if (!$enviado) {
+try {
+  enviarSmtp($password, $asunto, $cuerpo, $correo);
+} catch (Throwable $error) {
   http_response_code(502);
   echo json_encode(['ok' => false]);
   exit;
