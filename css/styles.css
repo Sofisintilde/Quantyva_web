@@ -309,6 +309,7 @@ a:hover { color: var(--lime-2); }
   border-top: 1px solid var(--faint);
 }
 .proposito-block + .proposito-block { margin-top: 2.75rem; }
+article.proposito-block { text-align: center; }
 .proposito h2 {
   margin: 0 0 0.55rem;
   color: var(--lime);
@@ -328,24 +329,33 @@ a:hover { color: var(--lime-2); }
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
+article.proposito-block > p { margin-inline: auto; }
+.proposito-block:has(.valores) { text-align: center; }
 .valores {
   list-style: none;
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.15rem 0 0;
   padding: 0;
-  max-width: 40rem;
+  max-width: none;
+  text-align: left;
 }
 .valores li {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
-  gap: 0.15rem 0.75rem;
-  padding: 0.95rem 0;
-  border-top: 1px solid var(--faint);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  align-content: start;
+  margin: 0;
+  padding: 1.15rem 1.2rem 1.2rem;
+  background: var(--bg-raise);
+  border: 1px solid var(--faint);
+  border-radius: 6px;
   color: var(--muted);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.45;
 }
-.valores li:last-child { border-bottom: 1px solid var(--faint); }
-.valores .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.valores .num { color: var(--lime); font-weight: 700; font-variant-numeric: tabular-nums; }
 .valores .valor { color: var(--lime); font-weight: 600; }
 .sr-only {
   position: absolute;
@@ -364,6 +374,7 @@ a:hover { color: var(--lime-2); }
   .manifiesto-title { font-size: clamp(1.85rem, 8.6vw, 2.55rem); }
   .manifiesto-title .line { white-space: nowrap; }
   .proposito-block > p { font-size: 1.12rem; }
+  .valores { grid-template-columns: 1fr; }
 }
 
 .eka {
