@@ -1,0 +1,117 @@
+{
+  "empresa": {
+    "nombre": "Quantyva",
+    "razonSocial": "Quantyva SAS",
+    "lema": "aplicaciones tecnológicas",
+    "actividad": "Diseño y desarrollo de aplicaciones tecnológicas",
+    "tipoSocietario": "Sociedad por Acciones Simplificada",
+    "marco": "Uruguay",
+    "rut": "220804060018",
+    "domicilio": "Montevideo, Uruguay",
+    "ciudad": "Montevideo",
+    "correo": "info@quantyva.net",
+    "telefono": ""
+  },
+  "productos": [
+    {
+      "nombre": "EKA!",
+      "url": "",
+      "descripcion": {
+        "es": "Nuestra primera iniciativa: un ecosistema para construir el futuro, hoy.",
+        "en": "Our first initiative: an ecosystem to build the future, today."
+      }
+    }
+  ],
+  "i18n": {
+    "es": {
+      "nav": { "about": "Nosotros", "contact": "Contacto", "menu": "Menú", "close": "Cerrar" },
+      "hero": {
+        "l1": "Construyendo",
+        "l2": "lo que viene",
+        "lede1": "Quantyva es la casa donde nacen nuestros proyectos.",
+        "lede2": "El primero ya está acá."
+      },
+      "eka": { "kicker": "Nuestro primer proyecto", "cta": "Conocer EKA!" },
+      "footer": { "line": "Echar raíces para levantar vuelo", "legal": "Aviso legal", "privacy": "Política de privacidad" },
+      "manifiesto": {
+        "w1": "Echar",
+        "lime1": "raíces",
+        "w2": "para",
+        "w3": "levantar",
+        "lime2": "vuelo",
+        "sub": "Quantyva es el hogar donde nacen nuestros proyectos."
+      },
+      "proposito": {
+        "misionLabel": "Misión",
+        "mision": "Crear y hacer crecer productos digitales que conectan a las personas con lo que tienen cerca.",
+        "visionLabel": "Visión",
+        "vision": "Ser el hogar donde nacen los proyectos que cambian la forma en que vivimos lo cotidiano, desde el barrio hacia el mundo.",
+        "valoresLabel": "Valores",
+        "v1n": "Construir, no anunciar",
+        "v1t": "lo que viene se hace, no se promete.",
+        "v2n": "Cooperar",
+        "v2t": "los proyectos crecen con la gente, no a pesar de ella.",
+        "v3n": "Mirar cerca, pensar grande",
+        "v3t": "todo empieza en lo cotidiano y apunta a lo global.",
+        "v4n": "Cada proyecto, su casa",
+        "v4t": "Quantyva crea y acompaña, cada producto tiene su identidad y su camino."
+      },
+      "contact": {
+        "title": "Construyamos",
+        "lede": "¿Querés crear un proyecto o ser parte de uno que ya existe? Escribinos.",
+        "intent1": "TENGO UN PROYECTO",
+        "intent2": "QUIERO ALIARME A UN PROYECTO",
+        "filter": "Alianzas, inversión y colaboración. No es una bolsa de trabajo.",
+        "submit": "ENVIAR",
+        "intentError": "Elegí por qué nos escribís.",
+        "noteWithMail": "Al enviar, se abrirá el programa de correo de su dispositivo con el mensaje dirigido a {email}. Este sitio no entrega el mensaje por su cuenta.",
+        "published": "Correo publicado"
+      }
+    },
+    "en": {
+      "nav": { "about": "About", "contact": "Contact", "menu": "Menu", "close": "Close" },
+      "hero": {
+        "l1": "Building",
+        "l2": "what's next",
+        "lede1": "Quantyva is the home where our projects",
+        "lede2": "are born"
+      },
+      "eka": { "kicker": "Our first project", "cta": "Discover EKA!" },
+      "footer": { "line": "Putting down roots to take flight", "legal": "Legal notice", "privacy": "Privacy policy" },
+      "manifiesto": {
+        "w1": "Grow",
+        "lime1": "roots.",
+        "w2": "Take",
+        "w3": "",
+        "lime2": "flight.",
+        "sub": "Quantyva is the home where our projects are born."
+      },
+      "proposito": {
+        "misionLabel": "Mission",
+        "mision": "To create and grow digital products that connect people with what is close to them.",
+        "visionLabel": "Vision",
+        "vision": "To be the home where the projects that change everyday life are born, from the neighborhood to the world.",
+        "valoresLabel": "Values",
+        "v1n": "Build, don't announce",
+        "v1t": "what's next gets made, not promised.",
+        "v2n": "Cooperate",
+        "v2t": "projects grow with people, not in spite of them.",
+        "v3n": "Look close, think big",
+        "v3t": "everything starts in the everyday and aims beyond it.",
+        "v4n": "Each project, its own house",
+        "v4t": "Quantyva creates and stays with it. Each product has its own identity and its own path."
+      },
+      "contact": {
+        "title": "Let's build",
+        "lede": "Want to create a project or be part of one that already exists? Write to us.",
+        "intent1": "I HAVE A PROJECT",
+        "intent2": "I WANT TO PARTNER ON A PROJECT",
+        "filter": "Partnerships, investment and collaboration. Not a job board.",
+        "submit": "SEND",
+        "intentError": "Choose why you are writing.",
+        "noteWithMail": "Sending opens the email app on your device, addressed to {email}. This site does not deliver the message itself.",
+        "published": "Published email"
+      }
+    }
+  }
+}

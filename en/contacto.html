@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Quantyva</title>
+  <meta name="description" content="Write to Quantyva SAS. The form does not send email until the company publishes an address.">
+  <meta name="theme-color" content="#07070b">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="es" href="../contacto.html">
+  <link rel="alternate" hreflang="en" href="contacto.html">
+  <link rel="alternate" hreflang="x-default" href="../contacto.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-lang="en" data-content="../content/site.json">
+  <a class="skip" href="#contenido">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="../assets/logo-mark.svg" alt="" width="42" height="31">
+        <img class="brand-word" src="../assets/logo-word.svg" alt="Quantyva" width="158" height="18">
+      </a>
+      <nav id="navegacion" class="nav" data-nav aria-label="Primary">
+        <a href="index.html#about" data-k="nav.about">About</a>
+        <a href="contacto.html" aria-current="page" data-k="nav.contact">Contact</a>
+      </nav>
+      <div class="header-end">
+        <p class="lang">
+          <a href="../contacto.html" hreflang="es" lang="es">ES</a>
+          <span class="lang-bar" aria-hidden="true">|</span>
+          <a href="contacto.html" hreflang="en" lang="en" aria-current="true">EN</a>
+        </p>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navegacion" data-nav-toggle>
+          <span data-open-label data-k="nav.menu">Menu</span>
+          <span data-close-label data-k="nav.close">Close</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="contenido">
+    <article class="page contact-hero">
+      <div class="wrap">
+        <h1 id="contacto-titulo" data-k="contact.title">Let's build</h1>
+        <p class="lede" data-k="contact.lede">Want to create a project or be part of one that already exists? Write to us.</p>
+        <section class="contacto">
+          <div class="intents" role="group" aria-labelledby="contacto-titulo">
+            <button type="button" class="btn btn-ghost intent" data-intent="project" data-k="contact.intent1" aria-pressed="false">I HAVE A PROJECT</button>
+            <button type="button" class="btn btn-ghost intent" data-intent="partner" data-k="contact.intent2" aria-pressed="false">I WANT TO PARTNER ON A PROJECT</button>
+          </div>
+          <p class="intent-filter" data-k="contact.filter">Partnerships, investment and collaboration. Not a job board.</p>
+          <p class="error" id="error-intencion" hidden></p>
+          <noscript><p>Without JavaScript, this form cannot confirm a result on the page. It also does not send the message to any server.</p></noscript>
+          <div id="form-resumen" class="form-resumen" role="alert" tabindex="-1" hidden></div>
+          <form data-form-contacto novalidate
+            data-err-intent="Choose why you are writing."
+            data-err-nombre="Write your name."
+            data-err-correo="Write your email address."
+            data-err-correo-bad="That email address does not look valid."
+            data-err-mensaje="Write your message."
+            data-err-resumen="Check the fields below. Nothing was sent."
+            data-ok-title="The message was not sent"
+            data-ok-body="Quantyva SAS has not published an email address on this site. Your name, email, and message were checked in this browser and did not leave it. Nobody received them."
+            data-ok-back="Back to the form"
+            data-mail-title="A draft was opened in your email app"
+            data-mail-body="This site did not send the message. Your mail program was opened, addressed to {email}. Delivery depends on that program. If nothing opened, use this link"
+            data-mail-link="open the draft"
+            data-mail-subject="Contact from the Quantyva SAS site"
+            data-mail-name="Name"
+            data-mail-email="Email">
+            <div class="campo">
+              <label for="nombre">Name <span class="req">required</span></label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required aria-required="true" aria-describedby="error-nombre">
+              <p class="error" id="error-nombre" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="correo">Email <span class="req">required</span></label>
+              <input id="correo" name="correo" type="email" autocomplete="email" maxlength="160" required aria-required="true" aria-describedby="error-correo" inputmode="email">
+              <p class="error" id="error-correo" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="mensaje">Message <span class="req">required</span></label>
+              <textarea id="mensaje" name="mensaje" maxlength="4000" required aria-required="true" aria-describedby="error-mensaje"></textarea>
+              <p class="error" id="error-mensaje" hidden></p>
+            </div>
+            <div class="form-acciones"><button class="btn" type="submit" data-k="contact.submit">SEND</button></div>
+          </form>
+          <div id="resultado" class="resultado" role="status" hidden></div>
+        </section>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <p class="footer-line" data-k="footer.line">Putting down roots to take flight</p>
+      <nav class="footer-nav" aria-label="Legal pages">
+        <a href="aviso-legal.html" data-k="footer.legal">Legal notice</a>
+        <a href="privacidad.html" data-k="footer.privacy">Privacy policy</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../js/site.js" defer></script>
+</body>
+</html>

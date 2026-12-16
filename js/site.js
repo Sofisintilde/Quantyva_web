@@ -1,0 +1,269 @@
+(function () {
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function looksLikeEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      var url = new URL(value, window.location.origin);
+      if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+    } catch (error) {
+      return "";
+    }
+    return "";
+  }
+
+  function dig(obj, path) {
+    return path.split(".").reduce(function (cur, key) {
+      return cur && cur[key] != null ? cur[key] : undefined;
+    }, obj);
+  }
+
+  function setupNav() {
+    var toggle = document.querySelector("[data-nav-toggle]");
+    var nav = document.querySelector("[data-nav]");
+    if (!toggle || !nav) return;
+
+    function setOpen(open) {
+      nav.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setOpen(false);
+    });
+  }
+
+  function applyCopy(copy) {
+    if (!copy) return;
+    document.querySelectorAll("[data-k]").forEach(function (el) {
+      var value = dig(copy, el.getAttribute("data-k"));
+      if (typeof value === "string" && value.trim()) el.textContent = value;
+    });
+  }
+
+  function applyEmpresa(empresa) {
+    document.querySelectorAll("[data-dato]").forEach(function (el) {
+      var value = String(empresa[el.getAttribute("data-dato")] || "").trim();
+      if (!value) return;
+      el.textContent = value;
+      el.classList.remove("pendiente");
+    });
+    document.querySelectorAll("[data-si]").forEach(function (row) {
+      var value = String(empresa[row.getAttribute("data-si")] || "").trim();
+      if (value) row.hidden = false;
+    });
+  }
+
+  function applyEka(productos, lang) {
+    var desc = document.querySelector("[data-eka-desc]");
+    var link = document.querySelector("[data-eka-url]");
+    var list = Array.isArray(productos) ? productos : [];
+    var eka = null;
+    list.forEach(function (item) {
+      if (item && String(item.nombre || "").toUpperCase().replace(/!+$/, "") === "EKA") eka = item;
+    });
+    if (!eka && list.length) eka = list[0];
+    if (!eka) return;
+    var text = "";
+    if (eka.descripcion && typeof eka.descripcion === "object") text = eka.descripcion[lang] || "";
+    else text = eka.descripcion || "";
+    if (desc && String(text).trim()) desc.textContent = text;
+    var href = safeHttpUrl(String(eka.url || "").trim());
+    if (link && href) {
+      link.hidden = false;
+      link.href = href;
+    }
+  }
+
+  function msg(form, name, fallback) {
+    return form.getAttribute(name) || fallback;
+  }
+
+  function fieldError(input, message) {
+    var error = document.getElementById(input.getAttribute("aria-describedby"));
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      if (error) {
+        error.hidden = false;
+        error.textContent = message;
+      }
+      return message;
+    }
+    input.removeAttribute("aria-invalid");
+    if (error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
+    return "";
+  }
+
+  function setupContacto(estado) {
+    var form = document.querySelector("[data-form-contacto]");
+    if (!form) return;
+    var resumen = document.getElementById("form-resumen");
+    var resultado = document.getElementById("resultado");
+    var nombre = document.getElementById("nombre");
+    var correo = document.getElementById("correo");
+    var mensaje = document.getElementById("mensaje");
+    var intents = document.querySelectorAll("[data-intent]");
+    var intentError = document.getElementById("error-intencion");
+    if (!resumen || !resultado || !nombre || !correo || !mensaje) return;
+
+    intents.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        intents.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+        if (intentError) {
+          intentError.hidden = true;
+          intentError.textContent = "";
+        }
+      });
+    });
+
+    function chosenIntent() {
+      var chosen = null;
+      intents.forEach(function (btn) {
+        if (btn.getAttribute("aria-pressed") === "true") chosen = btn;
+      });
+      return chosen;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var nombreValor = nombre.value.trim();
+      var correoValor = correo.value.trim();
+      var mensajeValor = mensaje.value.trim();
+      var errNombre = msg(form, "data-err-nombre", "Escriba su nombre.");
+      var errCorreo = msg(form, "data-err-correo", "Escriba su correo electrónico.");
+      var errBad = msg(form, "data-err-correo-bad", "Ese correo no tiene un formato reconocible.");
+      var errMensaje = msg(form, "data-err-mensaje", "Escriba su mensaje.");
+      var errIntent = msg(form, "data-err-intent", "Elegí por qué nos escribís.");
+      var correoMsg = !correoValor ? errCorreo : looksLikeEmail(correoValor) ? "" : errBad;
+      var intentBtn = chosenIntent();
+      var errores = [];
+      if (!intentBtn) {
+        errores.push(errIntent);
+        if (intentError) {
+          intentError.hidden = false;
+          intentError.textContent = errIntent;
+        }
+      } else if (intentError) {
+        intentError.hidden = true;
+        intentError.textContent = "";
+      }
+      if (fieldError(nombre, nombreValor ? "" : errNombre)) errores.push(errNombre);
+      if (fieldError(correo, correoMsg)) errores.push(correoMsg);
+      if (fieldError(mensaje, mensajeValor ? "" : errMensaje)) errores.push(errMensaje);
+
+      if (errores.length) {
+        resumen.hidden = false;
+        resumen.innerHTML =
+          "<p>" + esc(msg(form, "data-err-resumen", "Revise los campos indicados. No se envió nada.")) + "</p><ul>" +
+          errores.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("") +
+          "</ul>";
+        resultado.hidden = true;
+        form.hidden = false;
+        resumen.focus();
+        return;
+      }
+
+      resumen.hidden = true;
+      resultado.hidden = false;
+      var destino = estado.destino;
+      var back = esc(msg(form, "data-ok-back", "Volver al formulario"));
+      var intentLabel = intentBtn.textContent.trim();
+      var intentHtml = '<p class="resultado-intent">' + esc(intentLabel) + "</p>";
+      if (!destino) {
+        resultado.innerHTML =
+          '<h2 tabindex="-1">' + esc(msg(form, "data-ok-title", "El mensaje no fue enviado")) + "</h2>" +
+          intentHtml +
+          "<p>" + esc(msg(form, "data-ok-body", "")) + "</p>" +
+          '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
+      } else {
+        var subject = encodeURIComponent(msg(form, "data-mail-subject", "Quantyva SAS"));
+        var body = encodeURIComponent(
+          intentLabel + "\n\n" +
+          msg(form, "data-mail-name", "Nombre") + ": " + nombreValor + "\n" +
+          msg(form, "data-mail-email", "Correo") + ": " + correoValor + "\n\n" + mensajeValor
+        );
+        var href = "mailto:" + destino + "?subject=" + subject + "&body=" + body;
+        window.location.href = href;
+        var mailBody = msg(form, "data-mail-body", "").replace("{email}", destino);
+        resultado.innerHTML =
+          '<h2 tabindex="-1">' + esc(msg(form, "data-mail-title", "")) + "</h2>" +
+          intentHtml +
+          "<p>" + esc(mailBody) + ' <a href="' + esc(href) + '">' + esc(msg(form, "data-mail-link", "abrir el borrador")) + "</a>.</p>" +
+          '<button type="button" class="btn btn-ghost" data-volver>' + back + "</button>";
+      }
+      form.hidden = true;
+      var titulo = resultado.querySelector("h2");
+      if (titulo) titulo.focus();
+    });
+
+    resultado.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-volver]")) return;
+      resultado.hidden = true;
+      resultado.innerHTML = "";
+      form.hidden = false;
+      nombre.focus();
+    });
+  }
+
+  function publicarCorreo(estado, copy) {
+    if (!estado.destino) return;
+    var nota = document.querySelector("[data-nota-contacto]");
+    var publicado = document.querySelector("[data-correo-publicado]");
+    var notaTxt = copy && copy.contact && copy.contact.noteWithMail;
+    if (nota && notaTxt) nota.textContent = notaTxt.replace("{email}", estado.destino);
+    if (publicado) {
+      publicado.hidden = false;
+      var label = (copy && copy.contact && copy.contact.published) || "Correo publicado";
+      publicado.innerHTML = esc(label) + ': <a href="mailto:' + esc(estado.destino) + '">' + esc(estado.destino) + "</a>";
+    }
+  }
+
+  var lang = document.body.getAttribute("data-lang") || "es";
+  var contentUrl = document.body.getAttribute("data-content") || "content/site.json";
+  var estadoContacto = { destino: "" };
+
+  setupNav();
+  setupContacto(estadoContacto);
+
+  fetch(contentUrl, { cache: "no-store" })
+    .then(function (response) {
+      if (!response.ok) throw new Error("content");
+      return response.json();
+    })
+    .catch(function () { return null; })
+    .then(function (data) {
+      if (!data) return;
+      var empresa = data.empresa || {};
+      var correo = String(empresa.correo || "").trim();
+      estadoContacto.destino = looksLikeEmail(correo) ? correo : "";
+      var copy = data.i18n && data.i18n[lang];
+      applyCopy(copy);
+      var contactForm = document.querySelector("[data-form-contacto]");
+      if (contactForm && copy && copy.contact && copy.contact.intentError) {
+        contactForm.setAttribute("data-err-intent", copy.contact.intentError);
+      }
+      applyEmpresa(empresa);
+      applyEka(data.productos, lang);
+      publicarCorreo(estadoContacto, copy);
+    });
+})();
